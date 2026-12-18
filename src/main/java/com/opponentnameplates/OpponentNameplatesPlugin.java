@@ -26,6 +26,7 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.party.WSClient;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -95,6 +96,7 @@ public class OpponentNameplatesPlugin extends Plugin
 	private NameplateOverlay overlay;
 	private StylePanel stylePanel;
 	private NavigationButton navigationButton;
+	private boolean navigationShown;
 
 	@Getter(AccessLevel.PACKAGE)
 	private volatile BarAppearance appearance;
@@ -139,7 +141,7 @@ public class OpponentNameplatesPlugin extends Plugin
 			.priority(7)
 			.panel(stylePanel)
 			.build();
-		clientToolbar.addNavigation(navigationButton);
+		updateNavigation();
 
 		clientThread.invoke(() ->
 		{
@@ -164,6 +166,7 @@ public class OpponentNameplatesPlugin extends Plugin
 		overlay = null;
 		clientToolbar.removeNavigation(navigationButton);
 		navigationButton = null;
+		navigationShown = false;
 		stylePanel = null;
 		clientThread.invoke(() ->
 		{
@@ -173,6 +176,36 @@ public class OpponentNameplatesPlugin extends Plugin
 			partyQueuedDamage.clear();
 			gameHealthBars.setHidden(false);
 		});
+	}
+
+	/**
+	 * Show or hide the side panel's icon, as set.
+	 */
+	private synchronized void updateNavigation()
+	{
+		boolean show = config.showSidePanel();
+		if (navigationButton == null || show == navigationShown)
+		{
+			return;
+		}
+		navigationShown = show;
+		if (show)
+		{
+			clientToolbar.addNavigation(navigationButton);
+		}
+		else
+		{
+			clientToolbar.removeNavigation(navigationButton);
+		}
+	}
+
+	/**
+	 * Profiles have their own settings.
+	 */
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		updateNavigation();
 	}
 
 	@Subscribe
@@ -188,6 +221,10 @@ public class OpponentNameplatesPlugin extends Plugin
 		if (OpponentNameplatesConfig.BREAKPOINTS_KEY.equals(event.getKey()))
 		{
 			loadBreakpoints();
+		}
+		if (OpponentNameplatesConfig.SHOW_SIDE_PANEL_KEY.equals(event.getKey()))
+		{
+			updateNavigation();
 		}
 		clientThread.invoke(this::updateGameHealthBars);
 		StylePanel panel = stylePanel;

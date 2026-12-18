@@ -19,6 +19,7 @@ Customizable health bars over the NPCs you fight, yourself and your party, drawn
   and a separate position and size for player nameplates.
 
 Which NPCs get a nameplate is set in RuneLite's settings; how they look is set in the side panel.
+Turn off **Show side panel** to remove its sidebar icon once they look how you want.
 
 ## Not included
 

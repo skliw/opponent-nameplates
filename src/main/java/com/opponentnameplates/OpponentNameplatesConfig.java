@@ -20,6 +20,7 @@ public interface OpponentNameplatesConfig extends Config
 	String BREAKPOINTS_KEY = "breakpoints";
 	String ALLOW_KEY = "nameplateAllowList";
 	String DENY_KEY = "nameplateDenyList";
+	String SHOW_SIDE_PANEL_KEY = "showSidePanel";
 	int MIN_WIDTH = 20;
 	int MAX_WIDTH = 200;
 	int MIN_HEIGHT = 2;
@@ -73,12 +74,20 @@ public interface OpponentNameplatesConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(keyName = SHOW_SIDE_PANEL_KEY, name = "Show side panel",
+		description = "Show the nameplate icon in RuneLite's sidebar. Turn off once the nameplates look how you want; the"
+			+ " look is kept.", position = 4)
+	default boolean showSidePanel()
+	{
+		return true;
+	}
+
 	// Styling: edited in the side panel
 
 	@ConfigItem(
 		keyName = "stylingNote",
 		name = NOTE_STYLE + "Colours, text, size and position are set in the <b>Opponent Nameplates side panel</b>:"
-			+ " click the nameplate icon in RuneLite's sidebar.</div></html>",
+			+ " click the nameplate icon in RuneLite's sidebar. If it isn't there, turn on Show side panel.</div></html>",
 		description = "The side panel has themes, colour pickers and a text placement picker",
 		position = 1,
 		section = STYLING
